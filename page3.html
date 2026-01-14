@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>page3</title>
+<style>
+body { font-size: 22px; line-height: 1.6; margin: 40px; }
+.word { padding: 2px; }
+</style>
+<script>
+function sendPage() {
+    fetch("http://localhost:8000/page=page3");
+}
+
+function sendWords() {
+    const words = document.querySelectorAll(".word");
+    let data = [];
+    words.forEach((w, i) => {
+        const r = w.getBoundingClientRect();
+        data.push({
+            index: i,
+            word: w.innerText,
+            x: r.left,
+            y: r.top,
+            w: r.width,
+            h: r.height
+        });
+    });
+
+    fetch("http://localhost:8000/words", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({page: "page3", words: data})
+    });
+}
+
+window.onload = () => {
+    sendWords();
+    setInterval(sendPage, 500);
+};
+</script>
+</head>
+
+<body>
+<h2>Page 3</h2>
+
+<p>
+<span class="word">This</span>
+<span class="word">experiment</span>
+<span class="word">records</span>
+<span class="word">gaze</span>
+<span class="word">points</span>
+<span class="word">while</span>
+<span class="word">reading</span>.
+</p>
+
+<a href="page2.html">Back</a>
+</body>
+</html>

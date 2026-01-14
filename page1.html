@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>page1</title>
+
+<style>
+body { font-size:22px; margin:40px; }
+.word.active { background: yellow; }
+#overlay {
+    position:fixed;
+    top:0; left:0;
+    width:100vw; height:100vh;
+    pointer-events:none;
+    z-index:99999;
+}
+</style>
+</head>
+
+<body>
+<h2>Page 1</h2>
+
+<canvas id="overlay"></canvas>
+
+<p>
+<span class="word">This</span>
+<span class="word">is</span>
+<span class="word">the</span>
+<span class="word">first</span>
+<span class="word">page</span>
+<span class="word">of</span>
+<span class="word">the</span>
+<span class="word">reading</span>
+<span class="word">experiment</span>.
+</p>
+
+<p>
+<a href="page2.html">Next</a>
+</p>
+
+<script>
+const c = document.getElementById("overlay");
+const ctx = c.getContext("2d");
+c.width = innerWidth; c.height = innerHeight;
+
+function draw(x,y){
+    ctx.clearRect(0,0,c.width,c.height);
+    if(x==null) return;
+    ctx.beginPath();
+    ctx.arc(x,y,8,0,2*Math.PI);
+    ctx.fillStyle="red";
+    ctx.fill();
+}
+
+async function poll(){
+    const g = await (await fetch("http://localhost:8000/gaze")).json();
+    draw(g.x,g.y);
+
+    document.querySelectorAll(".word").forEach(w=>{
+        w.classList.remove("active");
+        const r = w.getBoundingClientRect();
+        if(g.x>=r.left && g.x<=r.right && g.y>=r.top && g.y<=r.bottom){
+            w.classList.add("active");
+            fetch("http://localhost:8000/word="+w.innerText);
+        }
+    });
+
+    fetch("http://localhost:8000/page=page1");
+}
+
+setInterval(poll,50);
+</script>
+
+</body>
+</html>

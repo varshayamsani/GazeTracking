@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Calibration</title>
+
+<style>
+body {
+    margin: 0;
+    background: #f5f5f5;
+}
+.dot {
+    position: fixed;
+    width: 20px;
+    height: 20px;
+    background: blue;
+    border-radius: 50%;
+}
+#msg {
+    position: fixed;
+    bottom: 30px;
+    width: 100%;
+    text-align: center;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="dot" style="top:20px; left:20px;"></div>
+<div class="dot" style="top:20px; right:20px;"></div>
+<div class="dot" style="bottom:20px; left:20px;"></div>
+<div class="dot" style="bottom:20px; right:20px;"></div>
+<div class="dot" style="top:50%; left:50%; transform:translate(-50%,-50%);"></div>
+
+<div id="msg">Look at each dot for 2 seconds</div>
+
+<script>
+document.querySelectorAll(".dot").forEach(dot => {
+    dot.addEventListener("click", async () => {
+        const r = dot.getBoundingClientRect();
+        await fetch("http://localhost:8000/calib_point", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                sx: r.left + r.width/2,
+                sy: r.top + r.height/2
+            })
+        });
+        dot.style.background = "gray";
+    });
+});
+</script>
+
+</body>
+</html>
