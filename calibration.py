@@ -4,10 +4,6 @@ import numpy as np
 import pickle
 from gaze_tracking import GazeTracking
 from gaze_mapping import compute_affine
-
-# -----------------------------
-# Screen configuration
-# -----------------------------
 SCREEN_W = 2560
 SCREEN_H = 1600
 CAPTURE_TIME = 3  # seconds per point
@@ -19,18 +15,12 @@ calibration_points = [
     (3 * SCREEN_W // 4, 3 * SCREEN_H // 4),
 ]
 
-# -----------------------------
-# Init
-# -----------------------------
 gaze = GazeTracking()
 webcam = cv2.VideoCapture(0)
 
 cam_points = []
 screen_points = []
 
-# -----------------------------
-# Calibration loop
-# -----------------------------
 for idx, (sx, sy) in enumerate(calibration_points):
     print(f"[INFO] Look at point {idx + 1}")
     time.sleep(1)
@@ -73,15 +63,11 @@ for idx, (sx, sy) in enumerate(calibration_points):
         cam_points.append(np.mean(gaze_samples, axis=0))
         screen_points.append((sx, sy))
 
-# -----------------------------
-# Compute affine mapping
-# -----------------------------
 cam_points = np.array(cam_points)
 screen_points = np.array(screen_points)
 
 affine = compute_affine(cam_points, screen_points)
 
-# Save calibration
 with open("calibration.pkl", "wb") as f:
     pickle.dump(affine, f)
 

@@ -4,9 +4,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 from gaze_tracking import GazeTracking
 
-# -------------------------------
-# Configuration
-# -------------------------------
 SCREEN_W = 1280
 SCREEN_H = 720
 SAMPLES_PER_POINT_TIME = 3  # seconds
@@ -19,17 +16,11 @@ calibration_points = [
     (3 * SCREEN_W // 4, 3 * SCREEN_H // 4)  # bottom-right
 ]
 
-# -------------------------------
-# Initialize gaze tracking
-# -------------------------------
 gaze = GazeTracking()
 webcam = cv2.VideoCapture(0)
 
 all_gaze_data = []  # list of dicts
 
-# -------------------------------
-# Calibration loop
-# -------------------------------
 for idx, (tx, ty) in enumerate(calibration_points):
 
     print(f"[INFO] Look at point {idx + 1}")
@@ -77,15 +68,9 @@ for idx, (tx, ty) in enumerate(calibration_points):
         "gaze": gaze_points
     })
 
-# -------------------------------
-# Cleanup
-# -------------------------------
 webcam.release()
 cv2.destroyAllWindows()
 
-# -------------------------------
-# Plot results
-# -------------------------------
 plt.figure(figsize=(10, 6))
 plt.xlim(0, SCREEN_W)
 plt.ylim(SCREEN_H, 0)

@@ -11,14 +11,7 @@
 
 # word_boxes = {}
 # print("CSV will be saved at:", os.path.abspath("gaze_log.csv"))
-# # -----------------------------
-# # Global variable for page ID
-# # -----------------------------
 # current_page_id = "page1"
-
-# # -----------------------------
-# # Simple HTTP server to receive page ID
-# # -----------------------------
 # # class PageIDHandler(BaseHTTPRequestHandler):
 # #     def do_GET(self):
 # #         global current_page_id
@@ -50,10 +43,6 @@
 
 # # Start server in background thread
 # threading.Thread(target=start_server, daemon=True).start()
-
-# # -----------------------------
-# # Gaze Tracking Setup
-# # -----------------------------
 # gaze = GazeTracking()
 # webcam = cv2.VideoCapture(0)
 
@@ -97,10 +86,6 @@
 #     "right_pupil_y"
 # ])
 
-
-# # -----------------------------
-# # Main loop
-# # -----------------------------
 # while True:
 #     ret, frame = webcam.read()
 #     if not ret:
@@ -172,9 +157,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from gaze_tracking import GazeTracking
 from screeninfo import get_monitors
 
-# =========================
 # GLOBAL STATE
-# =========================
 latest_gaze = {"x": None, "y": None}
 current_page = "page1"
 current_word = None
@@ -185,9 +168,7 @@ calib_pupil = []
 A_x = None
 A_y = None
 
-# =========================
 # HTTP SERVER
-# =========================
 class Server(BaseHTTPRequestHandler):
 
     def _cors(self):
@@ -241,17 +222,10 @@ def start_server():
     HTTPServer(("localhost", 8000), Server).serve_forever()
 
 threading.Thread(target=start_server, daemon=True).start()
-
-# =========================
-# SCREEN (LOGICAL)
-# =========================
 monitor = get_monitors()[0]
 LOGICAL_W = monitor.width // 2
 LOGICAL_H = monitor.height // 2
-
-# =========================
 # CAMERA + GAZE
-# =========================
 gaze = GazeTracking()
 cam = cv2.VideoCapture(0)
 
@@ -259,17 +233,11 @@ CAM_W = int(cam.get(cv2.CAP_PROP_FRAME_WIDTH))
 CAM_H = int(cam.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
 last_pupil = None
-
-# =========================
 # CSV
-# =========================
 csv_file = open("gaze_log.csv", "w", newline="")
 writer = csv.writer(csv_file)
 writer.writerow(["time", "page", "gaze_x", "gaze_y", "word"])
-
-# =========================
 # MAIN LOOP
-# =========================
 while True:
     ret, frame = cam.read()
     if not ret:
@@ -307,10 +275,7 @@ while True:
 
     if cv2.waitKey(1) == 27:
         break
-
-# =========================
 # FIT CALIBRATION
-# =========================
 if len(calib_screen) >= 4:
     P = np.hstack([np.array(calib_pupil), np.ones((len(calib_pupil),1))])
     S = np.array(calib_screen)
